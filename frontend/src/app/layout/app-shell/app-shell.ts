@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { CommunicationService } from '../../core/communication/communication.service';
 import { PreferencesControl } from '../../shared/preferences/preferences-control';
 
 @Component({
@@ -9,9 +10,16 @@ import { PreferencesControl } from '../../shared/preferences/preferences-control
   templateUrl: './app-shell.html',
   styleUrl: './shell.scss',
 })
-export class AppShell {
+export class AppShell implements OnInit {
   protected readonly auth = inject(AuthService);
+  protected readonly communication = inject(CommunicationService);
   private readonly router = inject(Router);
+
+  ngOnInit(): void {
+    if (this.auth.authenticated()) {
+      this.communication.refreshUnreadCount();
+    }
+  }
 
   protected initials(name?: string): string {
     if (!name) return 'PS';

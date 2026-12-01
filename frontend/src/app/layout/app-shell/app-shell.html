@@ -37,6 +37,9 @@
         <a class="inbox" routerLink="/app/notifications" aria-label="Notifications">
           <span>Notification center</span>
           <svg class="ui-icon"><use href="#icon-bell"/></svg>
+          @if (communication.unreadCount() > 0) {
+            <em class="notif-badge">{{ communication.unreadCount() }}</em>
+          }
         </a>
         <button class="mobile-logout" type="button" aria-label="Sign out" (click)="logout()">
           <svg class="ui-icon"><use href="#icon-logout"/></svg>
