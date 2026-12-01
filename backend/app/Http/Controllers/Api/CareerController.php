@@ -16,7 +16,7 @@ class CareerController extends Controller
     {
         $filters = $request->validate(['search' => 'nullable|string|max:100', 'domain' => 'nullable|string|max:120', 'skill' => 'nullable|integer|exists:skills,id', 'education_level' => 'nullable|string|max:100', 'experience_level' => 'nullable|string|max:60', 'demand' => 'nullable|in:low,moderate,high,very_high', 'salary_min' => 'nullable|integer|min:0', 'salary_max' => 'nullable|integer|min:0', 'sort' => 'nullable|in:title,-title,salary,-salary,demand', 'page' => 'nullable|integer|min:1', 'per_page' => 'nullable|integer|between:1,24']);
         $query = Career::query()->with(['domain', 'skills'])->where('is_published', true)
-            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($inner) => $inner->where('title', 'like', "%{$search}%")->orWhere('summary', 'like', "%{$search}%")->orWhereHas('skills', fn ($skills) => $skills->where('name', 'like', "%{$search}%"))))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($inner) => $inner->whereLike('title', "%{$search}%")->orWhereLike('summary', "%{$search}%")->orWhereHas('skills', fn ($skills) => $skills->whereLike('name', "%{$search}%"))))
             ->when($filters['domain'] ?? null, fn ($q, $domain) => $q->whereHas('domain', fn ($d) => $d->where('slug', $domain)))
             ->when($filters['skill'] ?? null, fn ($q, $skill) => $q->whereHas('skills', fn ($s) => $s->whereKey($skill)))
             ->when($filters['education_level'] ?? null, fn ($q, $level) => $q->where('education_level', $level))

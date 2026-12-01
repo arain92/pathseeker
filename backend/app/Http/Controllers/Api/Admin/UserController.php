@@ -12,7 +12,7 @@ class UserController extends Controller
     public function index(Request $request): JsonResponse
     {
         $f = $request->validate(['search' => 'nullable|string|max:100', 'role' => 'nullable|in:student,graduate,professional,admin', 'active' => 'nullable|boolean']);
-        $items = User::with('profile')->when($f['search'] ?? null, fn ($q, $v) => $q->where(fn ($i) => $i->where('name', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")))->when($f['role'] ?? null, fn ($q, $v) => $q->where('role', $v))->when(array_key_exists('active', $f), fn ($q) => $q->where('is_active', $f['active']))->latest()->paginate(20);
+        $items = User::with('profile')->when($f['search'] ?? null, fn ($q, $v) => $q->where(fn ($i) => $i->whereLike('name', "%{$v}%")->orWhereLike('email', "%{$v}%")))->when($f['role'] ?? null, fn ($q, $v) => $q->where('role', $v))->when(array_key_exists('active', $f), fn ($q) => $q->where('is_active', $f['active']))->latest()->paginate(20);
 
         return response()->json(['success' => true, 'message' => 'Users retrieved.', 'data' => $items]);
     }

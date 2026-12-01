@@ -12,7 +12,7 @@ class ResourceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $f = $request->validate(['search' => 'nullable|string|max:100', 'type' => 'nullable|in:pdf,checklist,infographic,guide', 'category' => 'nullable|string|max:80', 'audience' => 'nullable|string|max:40', 'sort' => 'nullable|in:newest,popular,title', 'page' => 'nullable|integer|min:1']);
-        $q = Resource::with('tags')->where('is_published', true)->when($f['search'] ?? null, fn ($q, $s) => $q->where(fn ($i) => $i->where('title', 'like', "%{$s}%")->orWhere('description', 'like', "%{$s}%")->orWhereHas('tags', fn ($t) => $t->where('name', 'like', "%{$s}%"))))->when($f['type'] ?? null, fn ($q, $v) => $q->where('type', $v))->when($f['category'] ?? null, fn ($q, $v) => $q->where('category', $v))->when($f['audience'] ?? null, fn ($q, $v) => $q->where('audience', $v));
+        $q = Resource::with('tags')->where('is_published', true)->when($f['search'] ?? null, fn ($q, $s) => $q->where(fn ($i) => $i->whereLike('title', "%{$s}%")->orWhereLike('description', "%{$s}%")->orWhereHas('tags', fn ($t) => $t->whereLike('name', "%{$s}%"))))->when($f['type'] ?? null, fn ($q, $v) => $q->where('type', $v))->when($f['category'] ?? null, fn ($q, $v) => $q->where('category', $v))->when($f['audience'] ?? null, fn ($q, $v) => $q->where('audience', $v));
         match ($f['sort'] ?? 'newest') {
             'popular' => $q->orderByDesc('download_count'),'title' => $q->orderBy('title'),default => $q->latest()
         };

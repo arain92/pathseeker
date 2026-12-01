@@ -12,7 +12,7 @@ class SuccessStoryController extends Controller
     public function index(Request $request): JsonResponse
     {
         $f = $request->validate(['search' => 'nullable|string|max:100', 'domain' => 'nullable|string|max:100']);
-        $items = SuccessStory::where('status', 'approved')->when($f['search'] ?? null, fn ($q, $s) => $q->where(fn ($i) => $i->where('person_name', 'like', "%{$s}%")->orWhere('career_title', 'like', "%{$s}%")->orWhere('summary', 'like', "%{$s}%")))->when($f['domain'] ?? null, fn ($q, $v) => $q->where('domain', $v))->latest('published_at')->paginate(9);
+        $items = SuccessStory::where('status', 'approved')->when($f['search'] ?? null, fn ($q, $s) => $q->where(fn ($i) => $i->whereLike('person_name', "%{$s}%")->orWhereLike('career_title', "%{$s}%")->orWhereLike('summary', "%{$s}%")))->when($f['domain'] ?? null, fn ($q, $v) => $q->where('domain', $v))->latest('published_at')->paginate(9);
 
         return response()->json(['success' => true, 'message' => 'Success stories retrieved.', 'data' => $items->items(), 'meta' => ['current_page' => $items->currentPage(), 'last_page' => $items->lastPage(), 'total' => $items->total()]]);
     }
