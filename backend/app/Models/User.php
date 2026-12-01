@@ -76,4 +76,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Feedback::class);
     }
+
+    public function roadmaps()
+    {
+        return $this->hasMany(CareerRoadmap::class);
+    }
 }

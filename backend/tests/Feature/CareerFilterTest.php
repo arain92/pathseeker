@@ -34,6 +34,18 @@ class CareerFilterTest extends TestCase
             ->assertJsonPath('data.salary.context', 'Seeded demo range.');
     }
 
+    public function test_career_sort_by_demand_works_cross_database(): void
+    {
+        $domain = CareerDomain::create(['name' => 'Technology', 'slug' => 'technology', 'description' => 'Digital systems']);
+        Career::create(['career_domain_id' => $domain->id, 'title' => 'Low Demand Role', 'slug' => 'low-demand-role', 'summary' => 'Summary', 'description' => 'Desc', 'responsibilities' => ['Work'], 'education_pathway' => ['Step'], 'education_level' => 'Bachelor degree', 'experience_level' => 'Entry level', 'salary_min' => 30000, 'salary_max' => 50000, 'currency' => 'USD', 'demand_level' => 'low', 'is_published' => true]);
+        Career::create(['career_domain_id' => $domain->id, 'title' => 'Top Demand Role', 'slug' => 'top-demand-role', 'summary' => 'Summary', 'description' => 'Desc', 'responsibilities' => ['Work'], 'education_pathway' => ['Step'], 'education_level' => 'Bachelor degree', 'experience_level' => 'Entry level', 'salary_min' => 40000, 'salary_max' => 70000, 'currency' => 'USD', 'demand_level' => 'very_high', 'is_published' => true]);
+
+        $this->getJson('/api/careers?sort=demand')
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Top Demand Role')
+            ->assertJsonPath('data.1.title', 'Low Demand Role');
+    }
+
     private function career(CareerDomain $domain, string $title, bool $published): Career
     {
         return Career::create(['career_domain_id' => $domain->id, 'title' => $title, 'slug' => str($title)->slug(), 'summary' => 'Useful summary', 'description' => 'Detailed career profile.', 'responsibilities' => ['Plan work'], 'education_pathway' => ['Foundation'], 'education_level' => 'Bachelor degree', 'experience_level' => 'Entry level', 'salary_min' => 30000, 'salary_max' => 50000, 'currency' => 'USD', 'salary_context' => 'Seeded demo range.', 'demand_level' => 'high', 'is_published' => $published]);

@@ -1,1 +1,211 @@
-<app-public-shell><main id="main-content">@if(loading()){<div class="container loading">Loading career pathway…</div>}@else if(career();as item){<section class="hero"><div class="container"><nav class="crumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/careers">Careers</a><span>›</span><span>{{item.title}}</span></nav><p class="eyebrow">{{item.domain.name}} · Career profile</p><h1>{{item.title}}</h1><p>{{item.summary}}</p><div class="hero-actions">@if(auth.authenticated()){<button class="button button--primary" type="button" [disabled]="saved()" (click)="save(item)">{{saved()?'Saved':'Save this career'}}</button>}@else{<a class="button button--primary" routerLink="/auth/login">Sign in to save</a>}<a class="button" routerLink="/compare" [queryParams]="{careers:item.slug}">Compare</a></div>@if(action()){<p class="action" role="status">{{action()}}</p>}<div class="facts"><div><small>Education</small><b>{{item.education_level}}</b></div><div><small>Experience</small><b>{{item.experience_level}}</b></div><div><small>Demand</small><b>{{item.demand_level.replace('_',' ')}}</b></div><div><small>Demo compensation</small><b>{{item.salary.currency}} {{item.salary.minimum?.toLocaleString()}}–{{item.salary.maximum?.toLocaleString()}}</b></div></div><small class="disclaimer">{{item.salary.context}}</small></div></section><div class="container body"><article><section><p class="eyebrow">Overview</p><h2>What this path involves</h2><p>{{item.description}}</p></section><section><p class="eyebrow">Responsibilities</p><h2>What you’ll do</h2><ul>@for(task of item.responsibilities;track task){<li>{{task}}</li>}</ul></section><section><p class="eyebrow">Education path</p><h2>Build capability in stages</h2><ol class="path">@for(stage of item.education_pathway;track stage;let i=$index){<li><span>0{{i+1}}</span><b>{{stage}}</b></li>}</ol></section></article><aside><section><p class="eyebrow">Skills</p><h2>What you’ll need</h2>@for(skill of item.skills;track skill.id){<div class="skill"><span>{{skill.name}}</span><small>{{skill.importance}}</small></div>}</section><section><p class="eyebrow">Outlook context</p><p>{{item.future_outlook}}</p></section><a class="button button--primary" routerLink="/careers">Explore related paths</a></aside></div>}@else{<div class="container missing"><h1>Career not found</h1><p>{{error()}}</p><a class="button" routerLink="/careers">Return to Career Bank</a></div>}</main></app-public-shell>
+<app-public-shell>
+  <main id="main-content">
+    @if (loading()) {
+      <div class="container loading">Loading career pathway…</div>
+    } @else if (career(); as item) {
+      <section class="hero">
+        <div class="container">
+          <nav class="crumb" aria-label="Breadcrumb">
+            <a routerLink="/">Home</a><span>›</span><a routerLink="/careers">Careers</a><span>›</span><span>{{ item.title }}</span>
+          </nav>
+          <p class="eyebrow">{{ item.domain.name }} · Career profile</p>
+          <h1>{{ item.title }}</h1>
+          <p>{{ item.summary }}</p>
+          <div class="hero-actions">
+            @if (auth.authenticated()) {
+              <button class="button button--primary" type="button" [disabled]="saved()" (click)="save(item)">
+                {{ saved() ? 'Saved' : 'Save this career' }}
+              </button>
+              <button class="button" type="button" [disabled]="startingRoadmap()" (click)="startRoadmap(item)">
+                {{ skillGap()?.roadmap_id ? 'Open Career Roadmap →' : (startingRoadmap() ? 'Creating roadmap…' : 'Start Career Roadmap') }}
+              </button>
+            } @else {
+              <a class="button button--primary" routerLink="/auth/login">Sign in to save</a>
+            }
+            <a class="button" routerLink="/compare" [queryParams]="{ careers: item.slug }">Compare</a>
+          </div>
+          @if (action()) {
+            <p class="action" role="status">{{ action() }}</p>
+          }
+          <div class="facts">
+            <div><small>Education</small><b>{{ item.education_level }}</b></div>
+            <div><small>Experience</small><b>{{ item.experience_level }}</b></div>
+            <div><small>Demand</small><b>{{ item.demand_level.replace('_', ' ') }}</b></div>
+            <div><small>Demo compensation</small><b>{{ item.salary.currency }} {{ item.salary.minimum?.toLocaleString() }}–{{ item.salary.maximum?.toLocaleString() }}</b></div>
+          </div>
+          <small class="disclaimer">{{ item.salary.context }}</small>
+        </div>
+      </section>
+
+      <div class="container body">
+        <article>
+          <section class="gap-card">
+            <div class="gap-head">
+              <div>
+                <p class="eyebrow">Skill-Gap Analyzer</p>
+                <h2>Your readiness for {{ item.title }}</h2>
+              </div>
+              @if (auth.authenticated() && skillGap(); as gap) {
+                <div class="readiness-ring">
+                  <svg viewBox="0 0 96 96" aria-hidden="true">
+                    <circle class="ring-bg" cx="48" cy="48" r="38"/>
+                    <circle
+                      class="ring-val"
+                      cx="48"
+                      cy="48"
+                      r="38"
+                      [attr.stroke-dasharray]="ringCircumference"
+                      [style.strokeDashoffset]="ringOffset(gap.readiness_score)"
+                    />
+                  </svg>
+                  <div class="ring-text">
+                    <strong>{{ gap.readiness_score }}%</strong>
+                    <small>{{ readinessLabel(gap.readiness_score) }}</small>
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (!auth.authenticated()) {
+              <p>Sign in with your Career Passport to see your live readiness percentage, matched skills, missing skill gaps, and a personalized roadmap.</p>
+              <div class="gap-actions">
+                <a class="button button--primary" routerLink="/auth/login">Sign in to analyze skills</a>
+                <a class="button" routerLink="/auth/register">Create Career Passport</a>
+              </div>
+            } @else if (gapLoading()) {
+              <p>Analyzing your Career Passport skills against {{ item.title }}…</p>
+            } @else if (skillGap(); as gap) {
+              <div class="meter-track" aria-label="Skill readiness progress">
+                <span class="meter-fill" [style.width.%]="gap.readiness_score"></span>
+              </div>
+              <p class="gap-summary">
+                You match <b>{{ gap.matched_count }}</b> of <b>{{ gap.total_skills }}</b> skills mapped for this career.
+                @if (gap.missing_count > 0) {
+                  Focus on the {{ gap.missing_count }} missing skill(s) below to raise your readiness.
+                } @else {
+                  You already cover all mapped skills for this career!
+                }
+              </p>
+
+              <div class="gap-columns">
+                <div class="gap-col">
+                  <h3>Matched skills ({{ gap.matched_count }})</h3>
+                  @if (gap.matched_skills.length) {
+                    <ul class="chip-list">
+                      @for (s of gap.matched_skills; track s.id) {
+                        <li class="chip matched">
+                          <span>{{ s.name }}</span>
+                          <small>{{ s.user_proficiency }}</small>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted">None of this career’s skills are in your passport yet.</p>
+                  }
+                </div>
+
+                <div class="gap-col">
+                  <h3>Missing skills ({{ gap.missing_count }})</h3>
+                  @if (gap.missing_skills.length) {
+                    <ul class="missing-list">
+                      @for (s of gap.missing_skills; track s.id) {
+                        <li>
+                          <div>
+                            <b>{{ s.name }}</b>
+                            <small>{{ s.importance }}</small>
+                          </div>
+                          <button
+                            class="mini-btn"
+                            type="button"
+                            [disabled]="claimingSkillId() === s.id"
+                            (click)="claimSkill(s.id)"
+                          >
+                            {{ claimingSkillId() === s.id ? 'Adding…' : '+ Mark learned' }}
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted">Zero missing skills—great position to build portfolio evidence.</p>
+                  }
+                </div>
+              </div>
+
+              @if (gap.recommended_resources.length || gap.recommended_multimedia.length) {
+                <div class="gap-learning">
+                  <h3>Recommended learning to close gaps</h3>
+                  <div class="learn-links">
+                    @for (res of gap.recommended_resources; track res.id) {
+                      <a [routerLink]="['/resources', res.slug]">
+                        <small>{{ res.type }} · {{ res.category }}</small>
+                        <b>{{ res.title }}</b>
+                      </a>
+                    }
+                    @for (media of gap.recommended_multimedia; track media.id) {
+                      <a [routerLink]="['/multimedia', media.slug]">
+                        <small>{{ media.type }} · {{ media.category }}</small>
+                        <b>{{ media.title }}</b>
+                      </a>
+                    }
+                  </div>
+                </div>
+              }
+
+              <div class="gap-actions">
+                <button class="button button--primary" type="button" [disabled]="startingRoadmap()" (click)="startRoadmap(item)">
+                  {{ gap.roadmap_id ? 'Open Career Roadmap →' : (startingRoadmap() ? 'Generating steps…' : 'Launch Personalized Roadmap') }}
+                </button>
+                <a class="button" routerLink="/app/profile">Edit Passport Skills</a>
+              </div>
+            }
+          </section>
+
+          <section>
+            <p class="eyebrow">Overview</p>
+            <h2>What this path involves</h2>
+            <p>{{ item.description }}</p>
+          </section>
+          <section>
+            <p class="eyebrow">Responsibilities</p>
+            <h2>What you’ll do</h2>
+            <ul>
+              @for (task of item.responsibilities; track task) {
+                <li>{{ task }}</li>
+              }
+            </ul>
+          </section>
+          <section>
+            <p class="eyebrow">Education path</p>
+            <h2>Build capability in stages</h2>
+            <ol class="path">
+              @for (stage of item.education_pathway; track stage; let i = $index) {
+                <li><span>0{{ i + 1 }}</span><b>{{ stage }}</b></li>
+              }
+            </ol>
+          </section>
+        </article>
+
+        <aside>
+          <section>
+            <p class="eyebrow">Skills</p>
+            <h2>What you’ll need</h2>
+            @for (skill of item.skills; track skill.id) {
+              <div class="skill"><span>{{ skill.name }}</span><small>{{ skill.importance }}</small></div>
+            }
+          </section>
+          <section>
+            <p class="eyebrow">Outlook context</p>
+            <p>{{ item.future_outlook }}</p>
+          </section>
+          <a class="button button--primary" routerLink="/careers">Explore related paths</a>
+        </aside>
+      </div>
+    } @else {
+      <div class="container missing">
+        <h1>Career not found</h1>
+        <p>{{ error() }}</p>
+        <a class="button" routerLink="/careers">Return to Career Bank</a>
+      </div>
+    }
+  </main>
+</app-public-shell>

@@ -47,4 +47,9 @@ class Career extends Model
     {
         return $this->hasMany(CareerRecommendation::class);
     }
+
+    public function roadmaps()
+    {
+        return $this->hasMany(CareerRoadmap::class);
+    }
 }

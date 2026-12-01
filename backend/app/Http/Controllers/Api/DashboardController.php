@@ -21,6 +21,25 @@ class DashboardController extends Controller
         $recent = $user->recentViews()->with('viewable.domain')->latest('last_viewed_at')->limit(4)->get()->filter(fn ($item) => $item->viewable instanceof Career)->values();
         $trendingIds = RecentView::query()->where('viewable_type', Career::class)->selectRaw('viewable_id, SUM(view_count) as engagement_count')->groupBy('viewable_id')->orderByDesc('engagement_count')->limit(5)->pluck('engagement_count', 'viewable_id');
         $trending = Career::query()->with(['domain', 'skills'])->where('is_published', true)->whereKey($trendingIds->keys())->get()->sortBy(fn ($career) => $trendingIds[$career->id])->reverse()->values();
+        $roadmaps = $user->roadmaps()->with(['career.domain', 'steps'])->latest('updated_at')->limit(3)->get()->map(function ($roadmap) {
+            $nextStep = $roadmap->steps->firstWhere('is_completed', false);
+
+            return [
+                'id' => $roadmap->id,
+                'status' => $roadmap->status,
+                'target_date' => $roadmap->target_date?->format('Y-m-d'),
+                'progress' => $roadmap->progressPercentage(),
+                'completed_steps' => $roadmap->steps->where('is_completed', true)->count(),
+                'total_steps' => $roadmap->steps->count(),
+                'next_step' => $nextStep?->title,
+                'career' => [
+                    'id' => $roadmap->career->id,
+                    'title' => $roadmap->career->title,
+                    'slug' => $roadmap->career->slug,
+                    'domain' => $roadmap->career->domain->name,
+                ],
+            ];
+        })->values();
 
         return response()->json(['success' => true, 'message' => 'Personalized overview retrieved.', 'data' => [
             'passport' => ['completion' => $this->completion($user), 'skills_count' => $user->skills->count(), 'interests_count' => $user->interests->count()],
@@ -29,6 +48,7 @@ class DashboardController extends Controller
             'recent' => $recent->map(fn ($view) => ['last_viewed_at' => $view->last_viewed_at, 'view_count' => $view->view_count, 'career' => new CareerResource($view->viewable)]),
             'trending' => $trending->map(fn ($career) => ['engagement_count' => (int) $trendingIds[$career->id], 'career' => new CareerResource($career)]),
             'similar' => $similar->map(fn ($career) => ['career' => new CareerResource($career)]),
+            'roadmaps' => $roadmaps,
         ]]);
     }
 

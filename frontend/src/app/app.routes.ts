@@ -23,6 +23,7 @@ export const routes: Routes = [
     {path:'discover',loadComponent:()=>import('./features/careers/career-bank').then(m=>m.CareerBank),title:'Discover Careers — PathSeeker'},
     {path:'quiz',loadComponent:()=>import('./features/quiz/quiz').then(m=>m.Quiz),title:'Career Quiz — PathSeeker'},
     {path:'quiz/results/:id',loadComponent:()=>import('./features/quiz/quiz-result').then(m=>m.QuizResultReport),title:'Career DNA — PathSeeker'},
+    {path:'roadmap',loadComponent:()=>import('./features/roadmap/roadmap').then(m=>m.Roadmap),title:'Career Roadmap — PathSeeker'},
     {path:'saved',loadComponent:()=>import('./features/saved/saved').then(m=>m.Saved),title:'Saved paths — PathSeeker'},
     {path:'stories/submit',loadComponent:()=>import('./features/content/story-submission').then(m=>m.StorySubmission),title:'Share your story — PathSeeker'},
     {path:'feedback',loadComponent:()=>import('./features/communication/feedback').then(m=>m.Feedback),title:'Feedback — PathSeeker'},

@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\QuizController;
 use App\Http\Controllers\Api\RecentViewController;
 use App\Http\Controllers\Api\ResourceController;
+use App\Http\Controllers\Api\RoadmapController;
+use App\Http\Controllers\Api\SkillGapController;
 use App\Http\Controllers\Api\SuccessStoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -80,7 +82,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/profile/resume', [ProfileController::class, 'uploadResume']);
+    Route::post('/profile/skills', [SkillGapController::class, 'claimSkill']);
     Route::get('/profile-options', [ProfileController::class, 'options']);
+    Route::get('/careers/{slug}/skill-gap', [SkillGapController::class, 'show']);
+    Route::get('/roadmaps', [RoadmapController::class, 'index']);
+    Route::post('/roadmaps', [RoadmapController::class, 'store']);
+    Route::patch('/roadmaps/{roadmap}', [RoadmapController::class, 'update']);
+    Route::delete('/roadmaps/{roadmap}', [RoadmapController::class, 'destroy']);
+    Route::post('/roadmaps/{roadmap}/steps', [RoadmapController::class, 'storeStep']);
+    Route::patch('/roadmaps/{roadmap}/steps/{step}', [RoadmapController::class, 'toggleStep']);
+    Route::delete('/roadmaps/{roadmap}/steps/{step}', [RoadmapController::class, 'destroyStep']);
     Route::get('/quiz/questions', [QuizController::class, 'questions']);
     Route::post('/quiz/attempts', [QuizController::class, 'start']);
     Route::put('/quiz/attempts/{attempt}/answer', [QuizController::class, 'answer']);

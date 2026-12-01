@@ -32,7 +32,11 @@ class CareerController extends Controller
             }
         }
         match ($filters['sort'] ?? 'title') {
-            '-title' => $query->orderByDesc('title'),'salary' => $query->orderBy('salary_min'),'-salary' => $query->orderByDesc('salary_max'),'demand' => $query->orderByRaw("FIELD(demand_level, 'very_high','high','moderate','low')"),default => $query->orderBy('title')
+            '-title' => $query->orderByDesc('title'),
+            'salary' => $query->orderBy('salary_min'),
+            '-salary' => $query->orderByDesc('salary_max'),
+            'demand' => $query->orderByRaw("CASE demand_level WHEN 'very_high' THEN 1 WHEN 'high' THEN 2 WHEN 'moderate' THEN 3 WHEN 'low' THEN 4 ELSE 5 END"),
+            default => $query->orderBy('title'),
         };
         $careers = $query->paginate($filters['per_page'] ?? 12)->withQueryString();
 
