@@ -1,10 +1,13 @@
 @if (loading()) {
-  <div class="state">Building your Career DNA report…</div>
+  <div class="state">Building your direction map…</div>
 } @else if (attempt(); as data) {
   <header class="report-head">
-    <p class="eyebrow">Assessment complete · {{ data.result?.scoring_version }}</p>
-    <h1>Your Career DNA</h1>
-    <p>This report uses deterministic weighted matching. It does not call an external AI service or guarantee employment outcomes.</p>
+    <p class="eyebrow">Interest Quiz complete</p>
+    <h1>Your direction map</h1>
+    <p>These matches come from your Interest Quiz answers, profile interests and skills. This is a starting point for exploration, not a verdict — test a direction with a small project before you commit.</p>
+    @if ((data.recommendations?.[0]?.overall_score ?? 100) < 65) {
+      <p><strong>Your answers were fairly even across fields</strong>, so these matches are close together. Treat the top few as directions to explore, and retake the quiz after trying a small project or two.</p>
+    }
     <div class="traits">
       @for (trait of data.result?.strongest_traits; track trait) {
         <span>{{ label(trait) }}</span>
@@ -18,7 +21,7 @@
       <h2>How your preferences combine</h2>
       <div class="dna-split">
         @if (radarVertices().length) {
-          <figure class="radar-box" aria-label="Career DNA dimension radar chart">
+          <figure class="radar-box" aria-label="Preference dimension radar chart">
             <svg viewBox="0 0 320 280" role="img" aria-label="Radar chart of your dimension scores">
               @for (scale of [0.25, 0.5, 0.75, 1]; track scale) {
                 <polygon class="grid-ring" [attr.points]="ringPolygon(scale)"/>
@@ -53,7 +56,7 @@
       @for (domain of data.result?.recommended_domains; track domain) {
         <span>{{ domain }}</span>
       }
-      <p>Domains summarize the top-ranked stored career vectors.</p>
+      <p>The fields where your strongest matches sit.</p>
     </section>
   </div>
 
@@ -74,7 +77,7 @@
             </div>
             <small>{{ match.explanation.method }}</small>
           </div>
-          <div class="score">{{ match.overall_score.toFixed(0) }}<small>/100</small></div>
+          <div class="score">{{ match.overall_score.toFixed(0) }}<small>% match strength</small></div>
           <a [routerLink]="['/careers', match.career.slug]" [attr.aria-label]="'View ' + match.career.title">→</a>
         </article>
       }
@@ -84,12 +87,12 @@
   @if (history().length) {
     <section class="history">
       <p class="eyebrow">Progress tracking</p>
-      <h2>Compare previous assessments</h2>
+      <h2>Compare previous quiz results</h2>
       @for (prior of history(); track prior.id) {
         <article>
           <div>
-            <b>Assessment {{ prior.id }}</b>
-            <small>{{ prior.completed_at ? (prior.completed_at | date: 'mediumDate') : 'Completed assessment' }}</small>
+            <b>Quiz result {{ prior.id }}</b>
+            <small>{{ prior.completed_at ? (prior.completed_at | date: 'mediumDate') : 'Completed quiz' }}</small>
           </div>
           @for (item of dimensions().slice(0, 3); track item[0]) {
             <span>{{ label(item[0]) }} <strong>{{ delta(prior, item[0], item[1]) }}</strong></span>
@@ -101,7 +104,7 @@
   }
 
   <footer class="actions">
-    <a class="button" routerLink="/app/quiz">Retake assessment</a>
+    <a class="button" routerLink="/app/quiz">Retake Interest Quiz</a>
     <a class="button button--primary" routerLink="/app/discover">Explore Career Bank</a>
   </footer>
 } @else {

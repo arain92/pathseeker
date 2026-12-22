@@ -24,7 +24,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
         <p class="eyebrow">Career Passport · Step {{ step() }} of 2</p>
         @if (step() === 1) {
           <h1>First, who are you?</h1>
-          <p>Your account stays private and under your control.</p>
+          <p>Your account stays private and under your control. After sign-up you can take the Interest Quiz: 30 real-life questions, about 5 minutes.</p>
           <form [formGroup]="identity" (ngSubmit)="next()" novalidate>
             <label>Full name
               <input autocomplete="name" formControlName="name"

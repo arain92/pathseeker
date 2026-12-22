@@ -7,6 +7,13 @@ use App\Models\CareerDomain;
 use App\Models\Skill;
 use Illuminate\Database\Seeder;
 
+/**
+ * Career catalogue: 40 careers across 10 domains, each with its own
+ * summary, description, responsibilities, skills, salary range and
+ * demand level (see data/careers.php). Safe to re-run: rows are matched
+ * by slug and catalogue fields are refreshed. The catalogue is not user
+ * data, so refreshing it does not touch accounts, bookmarks or roadmaps.
+ */
 class CareerBankSeeder extends Seeder
 {
     public function run(): void
@@ -23,7 +30,7 @@ class CareerBankSeeder extends Seeder
             'Media' => ['Content Strategist', 'Multimedia Producer', 'Journalist', 'Digital Marketing Specialist'],
             'Public Service' => ['Policy Analyst', 'Urban Planner', 'Community Development Officer', 'Public Health Officer'],
         ];
-        $descriptions = [
+        $domainDescriptions = [
             'Technology' => 'Builds dependable digital systems that solve practical problems for people and organizations.',
             'Healthcare' => 'Improves health outcomes through evidence-based care, coordination, research, or responsible technology.',
             'Business' => 'Turns customer, operational, and market evidence into decisions that improve organizations.',
@@ -35,50 +42,47 @@ class CareerBankSeeder extends Seeder
             'Media' => 'Researches, shapes, and distributes accurate stories or campaigns for specific audiences.',
             'Public Service' => 'Designs or delivers programs and policies intended to improve communities and public systems.',
         ];
-        $skillMap = [
-            'Technology' => ['Problem Solving', 'Critical Thinking', 'SQL', 'Communication'],
-            'Healthcare' => ['Communication', 'Research', 'Teamwork', 'Organization'],
-            'Business' => ['Analytical Thinking', 'Communication', 'Project Management', 'Negotiation'],
-            'Engineering' => ['Problem Solving', 'Critical Thinking', 'Project Management', 'Teamwork'],
-            'Arts & Design' => ['UI Design', 'UX Research', 'Graphic Design', 'Communication'],
-            'Education' => ['Teaching', 'Communication', 'Public Speaking', 'Organization'],
-            'Finance' => ['Financial Analysis', 'Analytical Thinking', 'SQL', 'Critical Thinking'],
-            'Science' => ['Research', 'Laboratory Skills', 'Data Analysis', 'Critical Thinking'],
-            'Media' => ['Content Writing', 'Digital Marketing', 'Communication', 'Graphic Design'],
-            'Public Service' => ['Research', 'Communication', 'Project Management', 'Leadership'],
-        ];
+        $content = require __DIR__.'/data/careers.php';
 
         foreach ($catalogue as $domainName => $titles) {
             $order = array_search($domainName, array_keys($catalogue), true);
-            $domain = CareerDomain::updateOrCreate(['slug' => str($domainName)->slug()], ['name' => $domainName, 'description' => $descriptions[$domainName], 'icon' => str($domainName)->slug(), 'sort_order' => $order]);
-            foreach ($titles as $index => $title) {
-                $base = 32000 + ($order * 2200) + ($index * 3500);
-                $career = Career::updateOrCreate(['slug' => str($title)->slug()], [
-                    'career_domain_id' => $domain->id, 'title' => $title, 'summary' => $descriptions[$domainName],
-                    'description' => "{$this->article($title)} {$title} works across people, information, and domain tools to deliver measurable outcomes. This profile explains responsibilities, preparation, and transferable skills without claiming live labour-market verification.",
-                    'responsibilities' => ['Understand goals and constraints', 'Plan and deliver high-quality work', 'Collaborate with stakeholders', 'Document decisions and improve practice'],
-                    'education_pathway' => ['Foundation knowledge', 'Core professional skills', 'Portfolio or supervised practice', 'Entry-level responsibility', 'Continued specialization'],
-                    'education_level' => in_array($domainName, ['Healthcare', 'Engineering', 'Science'], true) ? 'Bachelor degree or equivalent' : 'Bachelor degree or skills-based pathway',
-                    'experience_level' => $index === 0 ? 'Entry to mid-level' : 'Entry level',
-                    'salary_min' => $base, 'salary_max' => $base + 28000, 'currency' => 'USD',
+            $domain = CareerDomain::updateOrCreate(
+                ['slug' => str($domainName)->slug()],
+                ['name' => $domainName, 'description' => $domainDescriptions[$domainName], 'icon' => str($domainName)->slug(), 'sort_order' => $order],
+            );
+            foreach ($titles as $title) {
+                $slug = str($title)->slug()->toString();
+                $data = $content[$slug];
+                $career = Career::updateOrCreate(['slug' => $slug], [
+                    'career_domain_id' => $domain->id,
+                    'title' => $title,
+                    'summary' => $data['summary'],
+                    'description' => $data['description'],
+                    'responsibilities' => $data['responsibilities'],
+                    'education_pathway' => $data['education_pathway'],
+                    'education_level' => $data['education_level'],
+                    'experience_level' => $data['experience_level'],
+                    'salary_min' => $data['salary_min'],
+                    'salary_max' => $data['salary_max'],
+                    'currency' => 'USD',
                     'salary_context' => 'Illustrative annual range for planning; not live or location-adjusted labour data.',
-                    'demand_level' => ['high', 'very_high', 'high', 'moderate'][$index],
-                    'future_outlook' => 'Illustrative catalogue outlook for planning, not an external live market feed.',
-                    'icon' => str($title)->slug(), 'is_published' => true,
+                    'demand_level' => $data['demand_level'],
+                    'future_outlook' => $data['future_outlook'],
+                    'icon' => $slug,
+                    'is_published' => true,
                 ]);
-                $skills = Skill::query()->whereIn('name', $skillMap[$domainName])->get();
-                $career->skills()->sync($skills->mapWithKeys(fn (Skill $skill, int $position) => [$skill->id => ['importance' => $position < 3 ? 'required' : 'recommended', 'weight' => 5 - $position]])->all());
+
+                $sync = [];
+                foreach ($data['skills_required'] as $position => $name) {
+                    $skill = Skill::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name]);
+                    $sync[$skill->id] = ['importance' => 'required', 'weight' => 5 - min($position, 2)];
+                }
+                foreach ($data['skills_recommended'] as $name) {
+                    $skill = Skill::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name]);
+                    $sync[$skill->id] ??= ['importance' => 'recommended', 'weight' => 2];
+                }
+                $career->skills()->sync($sync);
             }
         }
-    }
-
-    private function article(string $title): string
-    {
-        // "A UX Designer" (pronounced "yoo-ex"), but "An Academic Advisor".
-        if (str_starts_with($title, 'UX ')) {
-            return 'A';
-        }
-
-        return in_array(strtolower($title[0]), ['a', 'e', 'i', 'o', 'u'], true) ? 'An' : 'A';
     }
 }

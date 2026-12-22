@@ -60,9 +60,9 @@ import { PersonalizationService } from '../../core/personalization/personalizati
           <header>
             <div>
               <p class="eyebrow">Top career matches</p>
-              <h2>Your assessment is pointing somewhere.</h2>
+              <h2>Your Interest Quiz is pointing somewhere.</h2>
             </div>
-            <a [routerLink]="['/app/quiz/results', view.latest_quiz.attempt_id]">Full Career DNA →</a>
+            <a [routerLink]="['/app/quiz/results', view.latest_quiz.attempt_id]">Full direction map →</a>
           </header>
           <div class="matches">
             @for (match of view.latest_quiz.recommendations.slice(0, 3); track match.career.id) {
@@ -77,7 +77,7 @@ import { PersonalizationService } from '../../core/personalization/personalizati
       } @else {
         <section class="panel empty">
           <p class="eyebrow">Recommendations</p>
-          <h2>Your matches begin with your first assessment.</h2>
+          <h2>Your matches begin with the Interest Quiz.</h2>
           <p>Complete the Career Quiz to generate transparent, evidence-based matches.</p>
           <a class="button button--primary" routerLink="/app/quiz">Take Career Quiz</a>
         </section>

@@ -61,6 +61,6 @@ class ResourceController extends Controller
 
     private function validated(Request $request, ?Resource $item = null): array
     {
-        return $request->validate(['title' => ['required', 'string', 'max:180', Rule::unique('resources', 'title')->ignore($item?->id)], 'description' => 'required|string|max:5000', 'type' => 'required|in:pdf,checklist,infographic,guide', 'audience' => 'required|string|max:40', 'category' => 'required|string|max:80', 'file_url' => 'nullable|url|max:500', 'file' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp', 'thumbnail_url' => 'nullable|url|max:500', 'is_published' => 'required|boolean', 'tag_ids' => 'required|array|min:1', 'tag_ids.*' => 'integer|exists:tags,id']);
+        return $request->validate(['title' => ['required', 'string', 'max:180', Rule::unique('resources', 'title')->ignore($item?->id)], 'description' => 'required|string|max:5000', 'type' => 'required|in:pdf,checklist,infographic,guide,workbook,template,planner', 'audience' => 'required|string|max:40', 'category' => 'required|string|max:80', 'file_url' => 'nullable|url|max:500', 'file' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp', 'thumbnail_url' => 'nullable|url|max:500', 'is_published' => 'required|boolean', 'tag_ids' => 'required|array|min:1', 'tag_ids.*' => 'integer|exists:tags,id']);
     }
 }

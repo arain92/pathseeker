@@ -10,7 +10,7 @@ class Resource extends Model
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean'];
+        return ['is_published' => 'boolean', 'contents' => 'array'];
     }
 
     public function tags()

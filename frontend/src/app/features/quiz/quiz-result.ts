@@ -80,7 +80,7 @@ export class QuizResultReport {
           this.attempt.set(data.attempt);
           this.history.set(data.history.data.filter((item) => item.id !== id));
         },
-        error: () => this.error.set('This assessment report could not be loaded.'),
+        error: () => this.error.set('This direction map could not be loaded.'),
       });
   }
 

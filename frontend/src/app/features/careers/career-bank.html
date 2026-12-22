@@ -8,7 +8,7 @@
   <div class="search">
     <label>
       <span class="sr">Search careers</span>
-      <input type="search" [formControl]="search" list="career-suggestions" autocomplete="off" placeholder="Search titles, descriptions, or skills…">
+      <input type="search" [formControl]="search" list="career-suggestions" autocomplete="off" placeholder="Search titles, descriptions, or skills — results update as you type">
       <datalist id="career-suggestions">
         @for (career of careers().slice(0, 6); track career.id) {
           <option [value]="career.title">{{ career.domain.name }}</option>
@@ -82,7 +82,7 @@
 
     <div class="results">
       <div class="result-head">
-        <span>{{ loading() ? 'Updating…' : total() + ' careers found' }}</span>
+        <span>{{ loading() ? 'Updating…' : total() + (total() === 1 ? ' career found' : ' careers found') }}</span>
         @if (compared().length) {
           <a class="compare-link" routerLink="/compare">Compare selected ({{ compared().length }})</a>
         }
@@ -112,7 +112,7 @@
               <div class="meta">
                 <span>{{ career.education_level }} · {{ career.experience_level }}</span>
                 @if (career.salary.minimum && career.salary.maximum) {
-                  <strong class="salary-line">Illustrative: {{ career.salary.currency }} {{ career.salary.minimum.toLocaleString() }}–{{ career.salary.maximum.toLocaleString() }}</strong>
+                  <strong class="salary-line">Illustrative: {{ career.salary.currency }} {{ career.salary.minimum.toLocaleString() }}–{{ career.salary.maximum.toLocaleString() }} / year</strong>
                 }
               </div>
               <div class="skills">

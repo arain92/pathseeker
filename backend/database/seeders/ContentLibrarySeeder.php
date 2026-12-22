@@ -8,11 +8,25 @@ use App\Models\SuccessStory;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
 
+/**
+ * Content library: resources, guided-reading multimedia and sample
+ * journeys (see data/content-library.php). Honesty rules:
+ *  - resource type/tags/category match the title; download counts are
+ *    small, varied starting values, not a generated sequence;
+ *  - multimedia items are guided reading linking to trusted external
+ *    references — no mismatched video embeds, no fake ratings, the
+ *    stored text is a summary and is labelled as one;
+ *  - stories are clearly labelled example journeys, not real people.
+ * Safe to re-run: rows matched by slug, catalogue fields refreshed.
+ */
 class ContentLibrarySeeder extends Seeder
 {
     public function run(): void
     {
-        $tags = collect(['Beginner', 'Skill Building', 'Interview', 'Resume', 'Career Planning', 'Professional Growth', 'Scholarship', 'Portfolio'])->map(fn ($name) => Tag::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name]));
+        $data = require __DIR__.'/data/content-library.php';
+        $tagNames = ['Beginner', 'Skill Building', 'Interview', 'Resume', 'Career Planning', 'Professional Growth', 'Scholarship', 'Portfolio'];
+        $tags = collect($tagNames)->mapWithKeys(fn ($name) => [$name => Tag::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name])]);
+
         $resourceDescriptions = [
             'Career Decision Canvas' => 'A one-page canvas for comparing career options against your interests, skills and constraints.',
             'Skills Evidence Workbook' => 'Turn coursework and projects into documented evidence of the skills employers ask for.',
@@ -30,11 +44,31 @@ class ContentLibrarySeeder extends Seeder
             'Workplace Strengths Reflection' => 'Reflect on situations where you did your best work to name your strengths.',
             'Opportunity Comparison Matrix' => 'Compare job or study opportunities side by side with weighted criteria.',
         ];
-        $titles = ['Career Decision Canvas', 'Skills Evidence Workbook', 'Interview Story Builder', 'Resume Impact Checklist', 'Portfolio Project Planner', 'Scholarship Search Map', 'Professional Transition Guide', 'Networking Conversation Cards', 'Career Research Scorecard', 'Graduate First-90-Days Guide', 'Technical Interview Prep Map', 'Personal Brand Audit', 'Learning Roadmap Template', 'Workplace Strengths Reflection', 'Opportunity Comparison Matrix'];
-        foreach ($titles as $i => $title) {
-            $r = Resource::updateOrCreate(['slug' => str($title)->slug()], ['title' => $title, 'description' => $resourceDescriptions[$title], 'type' => ['guide', 'checklist', 'pdf', 'infographic'][$i % 4], 'audience' => ['everyone', 'student', 'graduate', 'professional'][$i % 4], 'category' => ['Career Planning', 'Skill Building', 'Interview', 'Professional Growth'][$i % 4], 'file_url' => 'https://www.onetcenter.org/content.html', 'is_published' => true, 'thumbnail_url' => ['https://images.unsplash.com/photo-1456324504439-367cee3b3c32','https://images.unsplash.com/photo-1495446815901-a7297e633e8d','https://images.unsplash.com/photo-1516321318423-f06f85e504b3'][$i % 3].'?auto=format&fit=crop&w=900&q=80']);
-            $r->tags()->sync([$tags[$i % 8]->id, $tags[($i + 2) % 8]->id]);
+        $resourceThumbs = [
+            'https://images.unsplash.com/photo-1456324504439-367cee3b3c32',
+            'https://images.unsplash.com/photo-1495446815901-a7297e633e8d',
+            'https://images.unsplash.com/photo-1516321318423-f06f85e504b3',
+        ];
+        $i = 0;
+        foreach ($resourceDescriptions as $title => $description) {
+            $slug = str($title)->slug()->toString();
+            $item = $data['resources'][$slug];
+            $resource = Resource::updateOrCreate(['slug' => $slug], [
+                'title' => $title,
+                'description' => $description,
+                'contents' => $item['contents'],
+                'type' => $item['type'],
+                'audience' => $item['audience'],
+                'category' => $item['category'],
+                'file_url' => 'https://www.onetcenter.org/content.html',
+                'download_count' => $item['downloads'],
+                'is_published' => true,
+                'thumbnail_url' => $resourceThumbs[$i % 3].'?auto=format&fit=crop&w=900&q=80',
+            ]);
+            $resource->tags()->sync(collect($item['tags'])->map(fn ($name) => $tags[$name]->id)->all());
+            $i++;
         }
+
         $mediaDescriptions = [
             'How to Read a Career Roadmap' => 'How roadmap stages, milestones and evidence fit together, with a worked example.',
             'Turning Skills into Evidence' => 'Why claimed skills persuade nobody, and how small projects change that.',
@@ -49,14 +83,54 @@ class ContentLibrarySeeder extends Seeder
             'Finding Your Working Style' => 'Use your working-style signals to shortlist environments, not just job titles.',
             'From Interests to Experiments' => 'Turn an interest into a two-week experiment with a clear success signal.',
         ];
-        $media = ['How to Read a Career Roadmap', 'Turning Skills into Evidence', 'Inside a Data Career', 'Designing a Useful Portfolio', 'Interview Answers with Structure', 'Exploring Healthcare Pathways', 'Career Change without Guesswork', 'Research Careers Explained', 'Building Professional Confidence', 'Engineering Pathways Overview', 'Finding Your Working Style', 'From Interests to Experiments'];
-        foreach ($media as $i => $title) {
-            $m = Multimedia::updateOrCreate(['slug' => str($title)->slug()], ['title' => $title, 'description' => $mediaDescriptions[$title], 'type' => ['video', 'podcast', 'explainer'][$i % 3], 'source_url' => 'https://www.youtube-nocookie.com/embed/aircAruvnKk', 'transcript' => "This transcript summarizes the learning objectives, reflection prompts, and practical next actions covered in {$title}.", 'category' => ['Career Planning', 'Skill Building', 'Career Stories'][$i % 3], 'duration_seconds' => [480, 540, 720, 600, 660, 780, 570, 690, 510, 750, 450, 630][$i], 'is_published' => true, 'thumbnail_url' => ['https://images.unsplash.com/photo-1492684223066-81342ee5ff30','https://images.unsplash.com/photo-1516321318423-f06f85e504b3','https://images.unsplash.com/photo-1556761175-b413da4baf72'][$i % 3].'?auto=format&fit=crop&w=900&q=80']);
-            $m->tags()->sync([$tags[$i % 8]->id]);
+        $mediaThumbs = [
+            'https://images.unsplash.com/photo-1492684223066-81342ee5ff30',
+            'https://images.unsplash.com/photo-1516321318423-f06f85e504b3',
+            'https://images.unsplash.com/photo-1556761175-b413da4baf72',
+        ];
+        $i = 0;
+        foreach ($mediaDescriptions as $title => $description) {
+            $slug = str($title)->slug()->toString();
+            $item = $data['multimedia'][$slug];
+            $media = Multimedia::updateOrCreate(['slug' => $slug], [
+                'title' => $title,
+                'description' => $description,
+                'type' => 'explainer',
+                'source_url' => $item['source_url'],
+                'transcript' => $item['summary'],
+                'category' => $item['category'],
+                'duration_seconds' => null,
+                'view_count' => $item['views'],
+                'is_published' => true,
+                'thumbnail_url' => $mediaThumbs[$i % 3].'?auto=format&fit=crop&w=900&q=80',
+            ]);
+            $media->tags()->sync(collect($item['tags'])->map(fn ($name) => $tags[$name]->id)->all());
+            $i++;
         }
-        $people = [['Amina Raza', 'UX Researcher', 'Arts & Design'], ['Bilal Noor', 'Cloud Engineer', 'Technology'], ['Hira Malik', 'Public Health Analyst', 'Healthcare'], ['Usman Tariq', 'Financial Analyst', 'Finance'], ['Noor Fatima', 'Science Educator', 'Education'], ['Zain Ali', 'Civil Engineer', 'Engineering'], ['Maha Khan', 'Content Strategist', 'Media'], ['Rayyan Ahmed', 'Data Analyst', 'Technology']];
-        foreach ($people as $i => [$name,$career,$domain]) {
-            SuccessStory::updateOrCreate(['slug' => str($name.'-'.$career)->slug()], ['person_name' => $name, 'career_title' => $career, 'domain' => $domain, 'summary' => "{$name} moved from broad uncertainty to a focused {$career} pathway through small experiments, skill evidence, and informed conversations.", 'timeline' => ['Started with competing interests.', 'Mapped transferable skills.', 'Completed a focused project.', 'Tested the direction with mentors.', 'Secured an entry opportunity.'], 'advice' => 'Treat career decisions as testable hypotheses. Build evidence, speak with practitioners, and review what you learn.', 'status' => 'approved', 'published_at' => now()->subDays(30 - $i)]);
+
+        $people = [
+            ['Amina Raza', 'UX Researcher', 'Arts & Design'],
+            ['Bilal Noor', 'Cloud Engineer', 'Technology'],
+            ['Hira Malik', 'Public Health Analyst', 'Healthcare'],
+            ['Usman Tariq', 'Financial Analyst', 'Finance'],
+            ['Noor Fatima', 'Science Educator', 'Education'],
+            ['Zain Ali', 'Civil Engineer', 'Engineering'],
+            ['Maha Khan', 'Content Strategist', 'Media'],
+            ['Rayyan Ahmed', 'Data Analyst', 'Technology'],
+        ];
+        foreach ($people as $index => [$name, $career, $domain]) {
+            $slug = str($name.'-'.$career)->slug()->toString();
+            $story = $data['stories'][$slug];
+            SuccessStory::updateOrCreate(['slug' => $slug], [
+                'person_name' => $name,
+                'career_title' => $career,
+                'domain' => $domain,
+                'summary' => $story['summary'],
+                'timeline' => $story['timeline'],
+                'advice' => $story['advice'],
+                'status' => 'approved',
+                'published_at' => now()->subDays(30 - $index),
+            ]);
         }
     }
 }

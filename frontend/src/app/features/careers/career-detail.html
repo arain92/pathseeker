@@ -31,7 +31,7 @@
             <div><small>Education</small><b>{{ item.education_level }}</b></div>
             <div><small>Experience</small><b>{{ item.experience_level }}</b></div>
             <div><small>Demand</small><b>{{ item.demand_level.replace('_', ' ') }}</b></div>
-            <div><small>Illustrative compensation</small><b>{{ item.salary.currency }} {{ item.salary.minimum?.toLocaleString() }}–{{ item.salary.maximum?.toLocaleString() }}</b></div>
+            <div><small>Illustrative compensation</small><b>{{ item.salary.currency }} {{ item.salary.minimum?.toLocaleString() }}–{{ item.salary.maximum?.toLocaleString() }} / year</b></div>
           </div>
           <small class="disclaimer">{{ item.salary.context }}</small>
         </div>

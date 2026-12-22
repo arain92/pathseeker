@@ -63,7 +63,7 @@ class QuizQuestionController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate(['prompt' => 'required|string|max:1000', 'section' => 'required|string|max:60', 'type' => 'required|in:likert,multiple_choice,scenario,slider', 'sort_order' => 'required|integer|min:0', 'is_active' => 'required|boolean', 'options' => 'required|array|min:2', 'options.*.label' => 'required|string|max:255', 'options.*.value' => 'required|string|max:80', 'options.*.dimension_weights' => 'required|array|min:1', 'options.*.dimension_weights.*' => 'numeric|between:-1,1', 'options.*.sort_order' => 'required|integer|min:0']);
+        return $request->validate(['prompt' => 'required|string|max:1000', 'section' => 'required|string|max:60', 'type' => 'required|in:likert,multiple_choice,scenario,slider', 'sort_order' => 'required|integer|min:0', 'is_active' => 'required|boolean', 'options' => 'required|array|min:2', 'options.*.label' => 'required|string|max:255', 'options.*.value' => 'required|string|max:80', 'options.*.dimension_weights' => 'required|array|min:1', 'options.*.dimension_weights.*' => 'numeric|between:0,3', 'options.*.sort_order' => 'required|integer|min:0']);
     }
 
     private function options(QuizQuestion $item, array $options): void

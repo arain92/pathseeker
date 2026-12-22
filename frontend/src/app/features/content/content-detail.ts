@@ -17,6 +17,7 @@ export class ContentDetail {
   constructor(){const slug=this.route.snapshot.paramMap.get('slug')??'';const request=(this.kind==='resource'?this.content.resource(slug):this.kind==='multimedia'?this.content.mediaItem(slug):this.content.story(slug)) as Observable<DetailItem>;request.pipe(finalize(()=>this.loading.set(false))).subscribe({next:item=>{this.item.set(item);if(this.auth.authenticated()&&this.kind!=='story')this.personalization.recordView(this.kind,item.id).subscribe({error:()=>undefined});},error:()=>this.error.set('This published item could not be found.')});}
   protected resource(item:DetailItem):LibraryResource{return item as LibraryResource;}protected media(item:DetailItem):MediaItem{return item as MediaItem;}protected story(item:DetailItem):Story{return item as Story;}
   protected safeUrl(url:string):SafeResourceUrl{return this.sanitizer.bypassSecurityTrustResourceUrl(url);}
+  protected isEmbed(url:string):boolean{return /youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com/.test(url);}
   protected toggleTranscript():void{this.transcriptOpen.update(value=>!value);}
   protected togglePreview():void{this.previewOpen.update(value=>!value);}
   protected save(item:DetailItem):void{if(!this.auth.authenticated()){this.action.set('Sign in to save this item.');return;}this.personalization.saveItem(this.kind,item.id).subscribe({next:()=>this.action.set('Saved to your Career Passport.'),error:()=>this.action.set('We couldn’t save this item.')});}
