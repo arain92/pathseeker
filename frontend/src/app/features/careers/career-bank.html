@@ -31,9 +31,9 @@
       </div>
       <label>Domain
         <select [value]="domain()" (change)="domain.set($any($event.target).value); refresh()">
-          <option value="">All domains</option>
+          <option value="" [selected]="!domain()">All domains</option>
           @for (item of domains(); track item.id) {
-            <option [value]="item.slug">{{ item.name }} ({{ item.careers_count }})</option>
+            <option [value]="item.slug" [selected]="domain() === item.slug">{{ item.name }} ({{ item.careers_count }})</option>
           }
         </select>
       </label>

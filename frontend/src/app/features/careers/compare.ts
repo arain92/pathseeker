@@ -15,7 +15,7 @@ import { PublicShell } from '../../layout/public-shell/public-shell';
           <div>
             <p class="eyebrow">Career comparison</p>
             <h1>Put your options side by side.</h1>
-            <p class="lead">Compare up to three careers side by side. Compensation remains seeded demonstration data.</p>
+            <p class="lead">Compare up to three careers side by side. Compensation figures are illustrative planning estimates.</p>
           </div>
           @if (catalog().length) {
             <label class="picker">
@@ -67,7 +67,7 @@ import { PublicShell } from '../../layout/public-shell/public-shell';
               }
             </div>
             <div class="row">
-              <b>Demo salary</b>
+              <b>Illustrative salary</b>
               @for (item of careers(); track item.id) {
                 <span>
                   {{ item.salary.currency }} {{ item.salary.minimum?.toLocaleString() }}–{{ item.salary.maximum?.toLocaleString() }}
