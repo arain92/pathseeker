@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Multimedia;
 use App\Models\Resource;
 use App\Models\User;
+use Database\Seeders\ContentLibrarySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -50,5 +51,29 @@ class ContentLibraryTest extends TestCase
         $this->actingAs($user, 'sanctum')->patchJson("/api/admin/success-stories/{$id}", ['status' => 'approved'])->assertForbidden();
         $this->actingAs($admin, 'sanctum')->patchJson("/api/admin/success-stories/{$id}", ['status' => 'approved'])->assertOk();
         $this->getJson('/api/success-stories')->assertJsonPath('meta.total', 1);
+    }
+
+    public function test_seeded_multimedia_are_real_videos_and_resources_have_full_bodies(): void
+    {
+        (new ContentLibrarySeeder)->run();
+
+        $media = Multimedia::where('is_published', true)->get();
+        $this->assertCount(12, $media);
+        foreach ($media as $item) {
+            $this->assertSame('video', $item->type, $item->slug);
+            $this->assertMatchesRegularExpression('#^https://www\.youtube-nocookie\.com/embed/[\w-]{6,}$#', $item->source_url, $item->slug);
+            $this->assertStringContainsString('i.ytimg.com', (string) $item->thumbnail_url, $item->slug);
+        }
+        $this->assertSame(12, $media->pluck('source_url')->unique()->count());
+
+        $resources = Resource::where('is_published', true)->get();
+        $this->assertCount(15, $resources);
+        foreach ($resources as $resource) {
+            $this->assertIsArray($resource->body, $resource->slug);
+            $this->assertNotEmpty($resource->body['intro'] ?? null, $resource->slug);
+            $this->assertGreaterThanOrEqual(4, count($resource->body['sections'] ?? []), $resource->slug);
+            $this->assertGreaterThanOrEqual(5, count($resource->body['worksheet'] ?? []), $resource->slug);
+            $this->assertStringStartsWith('/resources/', $resource->file_url, $resource->slug);
+        }
     }
 }

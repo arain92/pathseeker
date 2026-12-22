@@ -74,8 +74,8 @@ import { FontPreference, PreferencesService, ThemePreference } from '../../core/
     </div>
   `,
   styles: [`
-    .preferences{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5rem}
-    .seg{display:inline-flex;align-items:center;gap:2px;height:42px;padding:3px;border:1px solid var(--border);border-radius:.7rem;background:var(--surface)}
+    .preferences{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5rem;max-width:100%}
+    .seg{display:inline-flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:2px;min-height:42px;padding:3px;border:1px solid var(--border);border-radius:.7rem;background:var(--surface)}
     .seg button{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;height:34px;min-height:0;padding:0 .58rem;border:0;border-radius:.5rem;background:transparent;color:var(--text-secondary);font-size:.72rem;font-weight:750;line-height:1;cursor:pointer;transition:background var(--motion-fast),color var(--motion-fast),box-shadow var(--motion-fast)}
     .seg button:hover:not(.active){color:var(--text-primary);background:color-mix(in srgb,var(--brand-primary) 9%,transparent)}
     .seg button.active{background:var(--brand-primary);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--brand-primary) 28%,transparent)}

@@ -9,13 +9,15 @@ use App\Models\Tag;
 use Illuminate\Database\Seeder;
 
 /**
- * Content library: resources, guided-reading multimedia and sample
- * journeys (see data/content-library.php). Honesty rules:
+ * Content library: resources, real videos and sample journeys
+ * (see data/content-library.php). Honesty rules:
  *  - resource type/tags/category match the title; download counts are
- *    small, varied starting values, not a generated sequence;
- *  - multimedia items are guided reading linking to trusted external
- *    references — no mismatched video embeds, no fake ratings, the
- *    stored text is a summary and is labelled as one;
+ *    small, varied starting values, not a generated sequence; every
+ *    resource carries its full body content in-app (data/resource-bodies.php)
+ *    with download/print, no placeholder external links;
+ *  - multimedia items are real, embeddable YouTube videos verified via
+ *    oEmbed (title/channel in the data file match the actual video),
+ *    no fake ratings, the stored text is a summary and labelled as one;
  *  - stories are clearly labelled example journeys, not real people.
  * Safe to re-run: rows matched by slug, catalogue fields refreshed.
  */
@@ -24,6 +26,7 @@ class ContentLibrarySeeder extends Seeder
     public function run(): void
     {
         $data = require __DIR__.'/data/content-library.php';
+        $bodies = require __DIR__.'/data/resource-bodies.php';
         $tagNames = ['Beginner', 'Skill Building', 'Interview', 'Resume', 'Career Planning', 'Professional Growth', 'Scholarship', 'Portfolio'];
         $tags = collect($tagNames)->mapWithKeys(fn ($name) => [$name => Tag::firstOrCreate(['slug' => str($name)->slug()], ['name' => $name])]);
 
@@ -57,10 +60,11 @@ class ContentLibrarySeeder extends Seeder
                 'title' => $title,
                 'description' => $description,
                 'contents' => $item['contents'],
+                'body' => $bodies[$slug] ?? null,
                 'type' => $item['type'],
                 'audience' => $item['audience'],
                 'category' => $item['category'],
-                'file_url' => 'https://www.onetcenter.org/content.html',
+                'file_url' => '/resources/'.$slug,
                 'download_count' => $item['downloads'],
                 'is_published' => true,
                 'thumbnail_url' => $resourceThumbs[$i % 3].'?auto=format&fit=crop&w=900&q=80',
@@ -69,43 +73,35 @@ class ContentLibrarySeeder extends Seeder
             $i++;
         }
 
-        $mediaDescriptions = [
-            'How to Read a Career Roadmap' => 'How roadmap stages, milestones and evidence fit together, with a worked example.',
-            'Turning Skills into Evidence' => 'Why claimed skills persuade nobody, and how small projects change that.',
-            'Inside a Data Career' => 'What data engineers and analysts actually do day to day.',
-            'Designing a Useful Portfolio' => 'Portfolio structure that shows process and outcomes, not just final screens.',
-            'Interview Answers with Structure' => 'Answer common interview questions with a clear beginning, middle and result.',
-            'Exploring Healthcare Pathways' => 'Clinical, research and health-technology routes compared honestly.',
-            'Career Change without Guesswork' => 'Test a new direction with small experiments before committing fully.',
-            'Research Careers Explained' => 'How research roles differ across academia, industry and public sector.',
-            'Building Professional Confidence' => 'Practical habits for speaking up, presenting and being visible at work.',
-            'Engineering Pathways Overview' => 'Civil, mechanical, electrical and renewable routes and what each demands.',
-            'Finding Your Working Style' => 'Use your working-style signals to shortlist environments, not just job titles.',
-            'From Interests to Experiments' => 'Turn an interest into a two-week experiment with a clear success signal.',
+        $mediaItems = [
+            'how-to-read-a-career-roadmap' => ['How to Read a Career Roadmap When the Path Isn\'t Straight', 'Why career paths zigzag, and how to read roadmap stages, milestones and evidence without treating them as a fixed ladder.'],
+            'turning-skills-into-evidence' => ['Turning Skills into Evidence', 'Why claimed skills persuade nobody, and how small projects and case studies change that.'],
+            'inside-a-data-career' => ['Inside a Data Career: What a Data Analyst Does', 'What data analysts actually do day to day: gathering, cleaning, analysing and presenting data.'],
+            'designing-a-useful-portfolio' => ['Designing a Useful Portfolio: Case Studies That Show Your Thinking', 'Portfolio structure that shows process and outcomes, not just final screens.'],
+            'interview-answers-with-structure' => ['Interview Answers with Structure', 'Answer common interview questions with the STAR structure: situation, task, action, result.'],
+            'exploring-healthcare-pathways' => ['Exploring Healthcare Pathways', 'Clinical, diagnostic, informatics, support and biotech routes compared honestly.'],
+            'career-change-without-guesswork' => ['Career Change without Guesswork', 'Test a new direction with transferable skills and small experiments before committing fully.'],
+            'research-careers-explained' => ['Research Careers Explained', 'How research roles differ across academia, industry, government and nonprofits.'],
+            'building-professional-confidence' => ['Building Professional Confidence', 'Practical habits for speaking up, presenting and being visible at work.'],
+            'engineering-pathways-overview' => ['Engineering Pathways Overview', 'Civil, mechanical, electrical, chemical and other branches, and what each demands.'],
+            'finding-your-working-style' => ['Finding Your Working Style: Autonomy, Flexibility and Culture', 'Use your working-style signals to shortlist environments, not just job titles.'],
+            'from-interests-to-experiments' => ['From Interests to Experiments', 'Turn an interest into a small prototype with a clear success signal, from Designing Your Life.'],
         ];
-        $mediaThumbs = [
-            'https://images.unsplash.com/photo-1492684223066-81342ee5ff30',
-            'https://images.unsplash.com/photo-1516321318423-f06f85e504b3',
-            'https://images.unsplash.com/photo-1556761175-b413da4baf72',
-        ];
-        $i = 0;
-        foreach ($mediaDescriptions as $title => $description) {
-            $slug = str($title)->slug()->toString();
+        foreach ($mediaItems as $slug => [$title, $description]) {
             $item = $data['multimedia'][$slug];
             $media = Multimedia::updateOrCreate(['slug' => $slug], [
                 'title' => $title,
                 'description' => $description,
-                'type' => 'explainer',
-                'source_url' => $item['source_url'],
+                'type' => 'video',
+                'source_url' => 'https://www.youtube-nocookie.com/embed/'.$item['video_id'],
                 'transcript' => $item['summary'],
                 'category' => $item['category'],
-                'duration_seconds' => null,
+                'duration_seconds' => $item['duration_seconds'] ?? null,
                 'view_count' => $item['views'],
                 'is_published' => true,
-                'thumbnail_url' => $mediaThumbs[$i % 3].'?auto=format&fit=crop&w=900&q=80',
+                'thumbnail_url' => 'https://i.ytimg.com/vi/'.$item['video_id'].'/hqdefault.jpg',
             ]);
             $media->tags()->sync(collect($item['tags'])->map(fn ($name) => $tags[$name]->id)->all());
-            $i++;
         }
 
         $people = [

@@ -197,7 +197,7 @@
             <p class="eyebrow">Outlook context</p>
             <p>{{ item.future_outlook }}</p>
           </section>
-          <a class="button button--primary" routerLink="/careers">Explore related paths</a>
+          <a class="button button--primary" routerLink="/careers" [queryParams]="{domain: item.domain.slug}">Explore related {{ item.domain.name }} paths</a>
         </aside>
       </div>
     } @else {

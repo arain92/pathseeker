@@ -33,6 +33,6 @@ class ResourceController extends Controller
         $item = Resource::where('slug', $slug)->where('is_published', true)->firstOrFail();
         $item->increment('download_count');
 
-        return response()->json(['success' => true, 'message' => 'Download recorded.', 'data' => ['url' => $item->file_url, 'download_count' => $item->download_count]]);
+        return response()->json(['success' => true, 'message' => 'Download recorded.', 'data' => ['url' => '/resources/'.$item->slug, 'download_count' => $item->download_count]]);
     }
 }

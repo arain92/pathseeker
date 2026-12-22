@@ -21,6 +21,16 @@ export class ContentDetail {
   protected toggleTranscript():void{this.transcriptOpen.update(value=>!value);}
   protected togglePreview():void{this.previewOpen.update(value=>!value);}
   protected save(item:DetailItem):void{if(!this.auth.authenticated()){this.action.set('Sign in to save this item.');return;}this.personalization.saveItem(this.kind,item.id).subscribe({next:()=>this.action.set('Saved to your Career Passport.'),error:()=>this.action.set('We couldn’t save this item.')});}
-  protected download(item:LibraryResource):void{this.content.download(item.slug).subscribe({next:url=>window.open(url,'_blank','noopener'),error:()=>this.action.set('We couldn’t open that resource.')});}
+  protected printPage():void{window.print();}
+  protected watchUrl(url:string):string{const match=url.match(/embed\/([\w-]{6,})/);return match?`https://www.youtube.com/watch?v=${match[1]}`:url;}
+  protected download(item:LibraryResource):void{
+    const lines=[`# ${item.title}`,'',item.description,''];
+    if(item.body){lines.push(item.body.intro,'');for(const section of item.body.sections){lines.push(`## ${section.heading}`,'',...section.items.map(point=>`- ${point}`),'');}lines.push('## Worksheet — fill in','',...item.body.worksheet.map((line,i)=>`${i+1}. ${line}`),'');}
+    else if(item.contents?.length){lines.push('## Inside this resource','',...item.contents.map(point=>`- ${point}`),'');}
+    lines.push('---','Downloaded from PathSeeker.');
+    const blob=new Blob([lines.join('\n')],{type:'text/markdown'});
+    const href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=`${item.slug}.md`;link.click();URL.revokeObjectURL(href);
+    this.content.download(item.slug).subscribe({next:()=>{item.download_count++;this.action.set('Resource downloaded.');},error:()=>this.action.set('Resource downloaded.')});
+  }
   protected rate(item:MediaItem,rating:number):void{if(!this.auth.authenticated()){this.action.set('Sign in to rate this content.');return;}this.content.rate(item.id,rating).subscribe({next:stats=>{item.ratings_avg_rating=stats.average;item.ratings_count=stats.count;this.action.set(`Your ${rating}-star rating was saved.`);},error:()=>this.action.set('We couldn’t save your rating.')});}
 }
