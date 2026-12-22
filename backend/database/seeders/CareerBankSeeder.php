@@ -55,20 +55,30 @@ class CareerBankSeeder extends Seeder
                 $base = 32000 + ($order * 2200) + ($index * 3500);
                 $career = Career::updateOrCreate(['slug' => str($title)->slug()], [
                     'career_domain_id' => $domain->id, 'title' => $title, 'summary' => $descriptions[$domainName],
-                    'description' => "A {$title} works across people, information, and domain tools to deliver measurable outcomes. This profile explains responsibilities, preparation, and transferable skills without claiming live labour-market verification.",
+                    'description' => "{$this->article($title)} {$title} works across people, information, and domain tools to deliver measurable outcomes. This profile explains responsibilities, preparation, and transferable skills without claiming live labour-market verification.",
                     'responsibilities' => ['Understand goals and constraints', 'Plan and deliver high-quality work', 'Collaborate with stakeholders', 'Document decisions and improve practice'],
                     'education_pathway' => ['Foundation knowledge', 'Core professional skills', 'Portfolio or supervised practice', 'Entry-level responsibility', 'Continued specialization'],
                     'education_level' => in_array($domainName, ['Healthcare', 'Engineering', 'Science'], true) ? 'Bachelor degree or equivalent' : 'Bachelor degree or skills-based pathway',
                     'experience_level' => $index === 0 ? 'Entry to mid-level' : 'Entry level',
                     'salary_min' => $base, 'salary_max' => $base + 28000, 'currency' => 'USD',
-                    'salary_context' => 'Seeded annual demo range; not live or location-adjusted labour data.',
+                    'salary_context' => 'Illustrative annual range for planning; not live or location-adjusted labour data.',
                     'demand_level' => ['high', 'very_high', 'high', 'moderate'][$index],
-                    'future_outlook' => 'Catalogue outlook for demonstration, not an external live market feed.',
+                    'future_outlook' => 'Illustrative catalogue outlook for planning, not an external live market feed.',
                     'icon' => str($title)->slug(), 'is_published' => true,
                 ]);
                 $skills = Skill::query()->whereIn('name', $skillMap[$domainName])->get();
                 $career->skills()->sync($skills->mapWithKeys(fn (Skill $skill, int $position) => [$skill->id => ['importance' => $position < 3 ? 'required' : 'recommended', 'weight' => 5 - $position]])->all());
             }
         }
+    }
+
+    private function article(string $title): string
+    {
+        // "A UX Designer" (pronounced "yoo-ex"), but "An Academic Advisor".
+        if (str_starts_with($title, 'UX ')) {
+            return 'A';
+        }
+
+        return in_array(strtolower($title[0]), ['a', 'e', 'i', 'o', 'u'], true) ? 'An' : 'A';
     }
 }

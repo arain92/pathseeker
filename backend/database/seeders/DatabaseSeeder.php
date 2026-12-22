@@ -32,6 +32,15 @@ class DatabaseSeeder extends Seeder
         $this->call(QuizSeeder::class);
         $this->call(ContentLibrarySeeder::class);
 
+        // Demo accounts are only seeded when explicitly enabled, and their
+        // password must come from the environment — never from code. The
+        // previously hardcoded seeded password was exposed in the public
+        // frontend and must be treated as compromised.
+        $demoPassword = env('DEMO_ACCOUNT_PASSWORD');
+        if (! filter_var(env('SEED_DEMO_ACCOUNTS', false), FILTER_VALIDATE_BOOLEAN) || ! $demoPassword) {
+            return;
+        }
+
         $accounts = [
             ['PathSeeker Administrator', 'admin@pathseeker.test', 'admin', ['country' => 'Pakistan']],
             ['Areeba Khan', 'student@pathseeker.test', 'student', ['country' => 'Pakistan', 'education_level' => 'Higher Secondary', 'current_field' => 'Computer Science', 'career_goal' => 'Explore technology careers that combine analytical thinking and practical building.']],
@@ -51,7 +60,7 @@ class DatabaseSeeder extends Seeder
             [$name, $email, $role, $profile] = $account;
             $user = User::updateOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'role' => $role, 'password' => Hash::make('PathSeeker2026!'), 'email_verified_at' => now(), 'is_active' => true],
+                ['name' => $name, 'role' => $role, 'password' => Hash::make($demoPassword), 'email_verified_at' => now(), 'is_active' => true],
             );
             $user->profile()->updateOrCreate([], $profile);
         }
