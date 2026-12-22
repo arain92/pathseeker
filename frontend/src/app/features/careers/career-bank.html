@@ -2,7 +2,7 @@
   <header>
     <p class="eyebrow">Career Bank</p>
     <h1>Find work that fits how you think.</h1>
-    <p>Explore {{ total() }} published career profiles. Search results come directly from the PathSeeker catalogue.</p>
+    <p>Explore published career profiles. Search results come directly from the PathSeeker catalogue.</p>
   </header>
 
   <div class="search">
@@ -18,7 +18,7 @@
     <select aria-label="Sort careers" [value]="sort()" (change)="sort.set($any($event.target).value); refresh()">
       <option value="title">Title A–Z</option>
       <option value="-title">Title Z–A</option>
-      <option value="-salary">Highest demo salary</option>
+      <option value="-salary">Highest salary</option>
       <option value="demand">Highest demand</option>
     </select>
   </div>
@@ -77,7 +77,7 @@
         <input type="number" min="0" [value]="salaryMax()" (change)="salaryMax.set($any($event.target).value); refresh()">
       </label>
       <button class="save-filters" type="button" (click)="saveFilters()">Save these preferences</button>
-      <p class="context">Demand and compensation are seeded catalogue fields, not live market data.</p>
+      <p class="context">Demand and compensation are illustrative catalogue ranges, not live market data.</p>
     </aside>
 
     <div class="results">
@@ -112,7 +112,7 @@
               <div class="meta">
                 <span>{{ career.education_level }} · {{ career.experience_level }}</span>
                 @if (career.salary.minimum && career.salary.maximum) {
-                  <strong class="salary-line">Demo: {{ career.salary.currency }} {{ career.salary.minimum.toLocaleString() }}–{{ career.salary.maximum.toLocaleString() }}</strong>
+                  <strong class="salary-line">Illustrative: {{ career.salary.currency }} {{ career.salary.minimum.toLocaleString() }}–{{ career.salary.maximum.toLocaleString() }}</strong>
                 }
               </div>
               <div class="skills">

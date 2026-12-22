@@ -7,7 +7,7 @@
       @if(auth.user();as user){
         <div class="account-menu">
           <button class="account-link" type="button" (click)="accountOpen.update(value=>!value)" [attr.aria-expanded]="accountOpen()"><em class="avatar-badge" aria-hidden="true">{{initials(user.name)}}</em><span><small>Signed in as</small>{{user.name}}</span></button>
-          @if(accountOpen()){<div class="account-popover"><a [routerLink]="profileDestination()"><svg class="ui-icon"><use href="#icon-passport"/></svg>Update profile</a><button type="button" (click)="logout()"><svg class="ui-icon"><use href="#icon-logout"/></svg>Log out</button></div>}
+          @if(accountOpen()){<div class="account-popover"><a [routerLink]="profileDestination()"><svg class="ui-icon"><use href="#icon-passport"/></svg>Update profile</a><button type="button" (click)="logout()"><svg class="ui-icon"><use href="#icon-logout"/></svg>Sign out</button></div>}
         </div>
         <a class="button button--primary" [routerLink]="destination()">{{user.role==='admin'?'Admin console':'My workspace'}}</a>
       }@else{<a routerLink="/auth/login">Sign in</a><a class="button button--primary" routerLink="/auth/register">Get started</a>}
@@ -15,4 +15,4 @@
   </nav>
 </header>
 <ng-content/>
-<footer><div class="container foot"><div><a class="brand" routerLink="/"><svg class="brand-mark" aria-hidden="true"><use href="#ps-logo"/></svg>PathSeeker</a><p>Clearer career decisions, built from evidence you control.</p></div><div><a routerLink="/about">About</a><a routerLink="/careers">Career Bank</a><a routerLink="/resources">Resources</a><app-preferences-control/></div></div></footer>
+<footer><div class="container foot"><div><a class="brand" routerLink="/"><svg class="brand-mark" aria-hidden="true"><use href="#ps-logo"/></svg>PathSeeker</a><p>Clearer career decisions, built from evidence you control.</p><p class="copyright">© {{year}} PathSeeker. All rights reserved.</p></div><div><a routerLink="/about">About</a><a routerLink="/careers">Career Bank</a><a routerLink="/resources">Resources</a><app-preferences-control/></div></div></footer>

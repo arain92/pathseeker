@@ -13,6 +13,7 @@ export class PublicShell {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly open = signal(false);
+  protected readonly year = new Date().getFullYear();
   protected readonly accountOpen = signal(false);
 
   constructor() {

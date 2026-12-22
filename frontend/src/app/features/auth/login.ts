@@ -15,29 +15,37 @@ import { ToastService } from '../../shared/toast/toast.service';
         <p class="eyebrow">Welcome back</p>
         <h1>Continue your journey.</h1>
         <p>Sign in to your Career Passport.</p>
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <label>Email<input type="email" autocomplete="email" formControlName="email"></label>
-          <label>Password<input type="password" autocomplete="current-password" formControlName="password"></label>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label>Email
+            <input type="email" autocomplete="email" formControlName="email"
+              [attr.aria-invalid]="showError('email') || null" aria-describedby="login-email-error">
+            @if (showError('email')) {
+              <small class="field-error" id="login-email-error" role="alert">
+                {{ form.controls.email.hasError('required') ? 'Email is required.' : 'Enter a valid email address.' }}
+              </small>
+            }
+          </label>
+          <label>Password
+            <span class="password-field">
+              <input [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password"
+                [attr.aria-invalid]="showError('password') || null" aria-describedby="login-password-error">
+              <button type="button" class="password-toggle" (click)="showPassword.update(v => !v)"
+                [attr.aria-pressed]="showPassword()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </span>
+            @if (showError('password')) {
+              <small class="field-error" id="login-password-error" role="alert">Password is required.</small>
+            }
+          </label>
           <a class="forgot" routerLink="/auth/forgot-password">Forgot password?</a>
           @if (error()) {
             <div class="error" role="alert">{{ error() }}</div>
           }
-          <button class="button button--primary" [disabled]="form.invalid || loading()">
+          <button class="button button--primary" [disabled]="loading()">
             {{ loading() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
-
-        <div class="demo-box">
-          <small>Quick demo sign-in (seeded accounts)</small>
-          <div class="demo-grid">
-            @for (account of demoAccounts; track account.email) {
-              <button type="button" [disabled]="loading()" (click)="quickSignIn(account.email)">
-                <b>{{ account.role }}</b>
-                <span>{{ account.email }}</span>
-              </button>
-            }
-          </div>
-        </div>
 
         <p class="switch">New here? <a routerLink="/auth/register">Create your passport</a></p>
       </section>
@@ -52,25 +60,23 @@ export class Login {
 
   protected readonly loading = signal(false);
   protected readonly error = signal('');
-  protected readonly demoAccounts = [
-    { role: 'Student', email: 'student@pathseeker.test' },
-    { role: 'Graduate', email: 'graduate@pathseeker.test' },
-    { role: 'Professional', email: 'professional@pathseeker.test' },
-    { role: 'Administrator', email: 'admin@pathseeker.test' },
-  ];
+  protected readonly showPassword = signal(false);
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
-  protected quickSignIn(email: string): void {
-    this.form.setValue({ email, password: 'PathSeeker2026!' });
-    this.submit();
+  protected showError(field: 'email' | 'password'): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && (control.touched || control.dirty);
   }
 
   protected submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.loading.set(true);
     this.error.set('');
     this.auth

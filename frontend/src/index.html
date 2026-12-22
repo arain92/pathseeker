@@ -9,6 +9,20 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#2563eb"></head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="app-loading" role="status" aria-label="Loading PathSeeker">
+      <div class="app-loading__mark">PathSeeker</div>
+      <div class="app-loading__bar"><i></i></div>
+      <p>Loading your Career Passport…</p>
+    </div>
+    <style>
+      .app-loading{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:1rem;background:#eef1f5;color:#182230;font-family:system-ui,sans-serif;text-align:center;padding:2rem}
+      .app-loading__mark{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:#1e4f80}
+      .app-loading__bar{width:180px;height:6px;border-radius:999px;background:#d7dee8;overflow:hidden}
+      .app-loading__bar i{display:block;height:100%;width:40%;border-radius:999px;background:#1e4f80;animation:app-loading-slide 1.1s ease-in-out infinite}
+      .app-loading p{margin:0;color:#536174;font-size:.9rem}
+      @keyframes app-loading-slide{0%{transform:translateX(-100%)}100%{transform:translateX(280%)}}
+    </style>
+  </app-root>
 </body>
 </html>

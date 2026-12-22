@@ -16,3 +16,10 @@ main{color:var(--text-primary)}main h1{color:var(--text-primary)!important;font-
 /* Large screens use width for useful content, not oversized empty margins. */
 @media(min-width:1380px){.bank .grid,.content>.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.saved .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-grid{grid-template-columns:minmax(480px,.9fr) minmax(650px,1.1fr)}.journey-section,.match-section{max-width:1400px}.foot{padding-inline:1rem}}
 @media(min-width:1800px){:root{--content:1560px}.canvas>main,.admin main{padding-inline:2.25rem}}
+
+/* Display headings: component styles used letter-spacing as tight as -.075em,
+   which collapsed the spaces between words ("onejobtitle."). Cap the tracking
+   and give words their space back, site-wide. */
+h1,h2{letter-spacing:-.02em!important;word-spacing:.05em}
+h3{letter-spacing:-.015em!important;word-spacing:.03em}
+.ticker div{word-spacing:.35em}

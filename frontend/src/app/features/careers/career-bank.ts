@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, map, merge, of, startWith, switchMap } from 'rxjs';
 import { Career, CareerFilterOptions, Domain } from '../../core/careers/career.models';
@@ -17,6 +17,7 @@ export class CareerBank {
   private readonly service = inject(CareerService);
   private readonly destroy = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
   private readonly reload = new Subject<void>();
 
   protected readonly search = new FormControl('', { nonNullable: true });
@@ -40,6 +41,16 @@ export class CareerBank {
 
   constructor() {
     this.restoreFilters();
+    const domainParam = this.route.snapshot.queryParamMap.get('domain');
+    if (domainParam) this.domain.set(domainParam);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe((params) => {
+      const next = params.get('domain') ?? '';
+      if (next && next !== this.domain()) {
+        this.domain.set(next);
+        this.page.set(1);
+        this.reload.next();
+      }
+    });
     this.service.domains().subscribe({ next: (data) => this.domains.set(data), error: () => this.error.set('Career domains could not be loaded.') });
     this.service.options().subscribe({ next: (data) => this.options.set(data), error: () => this.error.set('Career filter options could not be loaded.') });
 

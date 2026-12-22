@@ -34,7 +34,7 @@ import { PreferencesControl } from '../../shared/preferences/preferences-control
           <a routerLink="/"><svg class="ui-icon"><use href="#icon-home"/></svg>View website</a>
           <a routerLink="/app"><svg class="ui-icon"><use href="#icon-passport"/></svg>User workspace</a>
           <a routerLink="/admin/profile"><svg class="ui-icon"><use href="#icon-user"/></svg>Update profile</a>
-          <button type="button" (click)="logout()"><svg class="ui-icon"><use href="#icon-logout"/></svg>Log out</button>
+          <button type="button" (click)="logout()"><svg class="ui-icon"><use href="#icon-logout"/></svg>Sign out</button>
         </div>
       </header>
       <main id="main-content"><router-outlet/></main>
@@ -42,7 +42,7 @@ import { PreferencesControl } from '../../shared/preferences/preferences-control
   </div>`,
   styles: [`
     .admin{min-height:100vh;display:grid;grid-template-columns:255px minmax(0,1fr);background:var(--bg-primary)}
-    aside{position:sticky;top:0;height:100vh;padding:1.2rem;background:var(--surface-elevated);color:var(--text-primary);border-right:1px solid var(--border);overflow-y:auto;padding-bottom:3.8rem}
+    aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:1.2rem;background:var(--surface-elevated);color:var(--text-primary);border-right:1px solid var(--border);overflow-y:auto;padding-bottom:3.8rem}
     .brand{display:flex;align-items:center;gap:.7rem;padding:.35rem}
     .brand-mark{width:2.25rem;height:2.25rem;color:var(--brand-primary)}
     .brand span{font-weight:850}
@@ -52,7 +52,7 @@ import { PreferencesControl } from '../../shared/preferences/preferences-control
     nav a{display:flex;gap:.75rem;padding:.64rem .7rem;border:1px solid transparent;border-radius:.72rem;color:var(--text-secondary);text-decoration:none;font-size:.76rem}
     nav a .ui-icon{width:1.1rem;height:1.1rem;color:var(--brand-primary)}
     nav a.active,nav a:hover{color:var(--brand-primary);border-color:color-mix(in srgb,var(--brand-primary) 28%,transparent);background:color-mix(in srgb,var(--brand-primary) 11%,transparent)}
-    .exit{position:fixed;bottom:1.2rem;left:1.2rem;color:var(--text-secondary);text-decoration:none;font-size:.72rem}
+    .exit{margin-top:auto;padding-top:1rem;color:var(--text-secondary);text-decoration:none;font-size:.72rem}
     .exit:hover{color:var(--brand-primary)}
     .admin>section{min-width:0}
     .admin>section>header{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.6rem 1.6rem;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg-primary) 84%,transparent);backdrop-filter:blur(10px)}
@@ -61,7 +61,7 @@ import { PreferencesControl } from '../../shared/preferences/preferences-control
     .admin-actions a,.admin-actions button{display:flex;align-items:center;gap:.4rem;padding:.48rem .65rem;border:1px solid var(--border);border-radius:.45rem;background:var(--surface);color:var(--text-primary);font:inherit;font-size:.72rem;text-decoration:none;cursor:pointer}
     .admin-actions a:hover,.admin-actions button:hover{border-color:var(--border-strong);background:var(--surface-elevated)}
     .admin main{width:min(100%,1600px);padding:1.7rem;margin:auto}
-    @media(max-width:800px){
+    @media(max-width:1024px){
       .admin{grid-template-columns:1fr}
       aside{position:static;height:auto;padding:.8rem;border-right:0;border-bottom:1px solid var(--border)}
       aside>p,.exit{display:none}
