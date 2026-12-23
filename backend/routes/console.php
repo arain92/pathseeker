@@ -37,6 +37,42 @@ Artisan::command('app:secure-seeded-accounts', function () {
     });
 })->purpose('Disable seeded demo accounts and rotate their compromised password');
 
+/**
+ * Promote one existing account to admin.
+ *
+ * Sign-up can only create student/graduate/professional accounts, and the
+ * seeded admin is disabled for security, so the owner promotes their own
+ * registered account by setting ADMIN_PROMOTE_EMAIL in the environment
+ * (e.g. Railway variables). Only an already-registered user is promoted;
+ * no account is created and no password is touched. Seeded demo accounts
+ * (@pathseeker.test) are refused. Idempotent and a no-op when the env var
+ * is unset or no user matches.
+ */
+Artisan::command('app:promote-admin', function () {
+    $email = trim((string) env('ADMIN_PROMOTE_EMAIL', ''));
+
+    if ($email === '') {
+        return;
+    }
+
+    if (Str::endsWith(Str::lower($email), '@pathseeker.test')) {
+        $this->warn("Refusing to promote seeded demo account {$email}.");
+
+        return;
+    }
+
+    $user = User::whereRaw('LOWER(email) = ?', [Str::lower($email)])->first();
+
+    if (! $user) {
+        $this->warn("No user found for ADMIN_PROMOTE_EMAIL {$email}; nothing promoted.");
+
+        return;
+    }
+
+    $user->forceFill(['role' => 'admin', 'is_active' => true])->save();
+    $this->info("Promoted admin: {$user->email}");
+})->purpose('Promote the existing user named by ADMIN_PROMOTE_EMAIL to admin');
+
 Artisan::command('app:bootstrap-db', function () {
     $this->call('migrate', ['--force' => true]);
 
@@ -54,4 +90,8 @@ Artisan::command('app:bootstrap-db', function () {
     if (filter_var(env('SECURE_SEEDED_ACCOUNTS', false), FILTER_VALIDATE_BOOLEAN)) {
         $this->call('app:secure-seeded-accounts');
     }
+
+    // Opt-in: set ADMIN_PROMOTE_EMAIL to the owner's registered email to
+    // promote that existing account to admin on deploy. No-op when unset.
+    $this->call('app:promote-admin');
 })->purpose('Run migrations and seed demo data when database is empty');
